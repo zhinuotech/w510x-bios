@@ -1,0 +1,39 @@
+W510x BIOS 1.21 自定义镜像（由 1.20 真机 dump 修改）— 2026-12-02 版
+=====================================================================
+w510_1.21_full16M.bin        : 整片 16MB，MX25U12835F（JEDEC C2 25 38），Bank A/B 一致  ← 编程器写这个
+                               sha256 64934f8035bcd4dc06da87397e95a8ae9486ffad0f7cc1eccfea1b377ec9bf3b
+w510_1.21_bankA.bin          : 仅 Bank A 修改的版本（供参考/EFI 刷写器用）
+                               sha256 3363426f6693067faee49e2fd3faf99e5f6cf2726ed43f21d9ab48708f43251b
+w510_machine_1.20_chip_20261202.bin : 芯片当前内容（RT809H 在板读取 2026-12-02 21:01，已与 11-30 SoC 侧 dump 核对：
+                               IMU/代码/表/头/DMI 逐字节一致，仅 NVRAM 因后续启动变化、0x6E0000 为 11-30 TEST 回执）
+                               sha256 df8730ccbd70b29318ebad43ff8d73d50dd58974d1237d0063ad8a98debc1c89
+w510_machine_1.20_backup_0x1030000.bin : 11-30 SoC 侧 dump（前 16MB sha256 6159609e36ec6b4c6a3ba06619e378ff94c2a4858fececd98c370faaa0f1e3de，
+                               尾部 0x30000 = 官方包里的 EC 固件）
+old_1130/                    : 11-30 构建的旧 1.21（以 11-30 dump 为底，NVRAM 是旧的；新 1.21 保留了芯片当前 NVRAM）
+w510_1.21_build.log          : 构建日志（FVMain 0x16C4EE->0x16AAB8，FFS 头校验 0xFA->0x4A，Bank 哈希 48e7c486…）
+w510_flash_wiring.svg/.png   : 飞线接线图
+
+改动内容（相对芯片当前内容，差异仅在以下区间）
+ 1. DSDT 内 4 处 HISI0233 -> HISX0233：隐藏 DDRC PMU，彻底解决 hisi_ddrc_pmu 导致新发行版无法启动
+ 2. 版本号 1.20 -> 1.21（OEM 头 +0x58 与 3 处 PEI 字串 0x840B14/0x8C2EC0/0x8D4DE8），FVMain 重新压缩（小 6710 字节，FFS 头校验已重算）
+ 3. 公钥文件 FFS a2d20ce3 的模数换成我们自己的 RSA-2048（私钥: ~/w510x-bios/w510_own_rsa.pem，务必备份）
+ 4. OEM 头 +0x176 SHA-256 重算（A/B 一致）；Bank B = Bank A 镜像（代码+NVRAM+头+DMI）
+ 差异区间：A 0x840000/0x8C2000/0x8D4000（版本串）、0x94D000-0xABAFFF（FVMain+公钥）、0xBF0000（头）；
+          B 0xC40000/0xCC2000/0xCD4000、0xD4D000-0xEBAFFF、0xFD0000（NVRAM 镜像）、0xFF0000（头）、0xFFF000-0xFFFFFF（DMI 镜像）
+ 未改动：IMU 分区、NIC/数据区、按机数据（含 0x6E0000 回执）、NVRAM A、EC（EC 固件不在本片内）
+
+在板飞线写入（RT809H，板子断电、抠掉 CMOS 电池）
+ - 必接 6 根：CS#(1) SO(2) SI(5) SCK(6) VCC(8, 1.8V!) GND(4 或板地)；WP#(3)/HOLD#(7) 不接（板上上拉）
+ - 型号选 MX25U12835F / VCC 1.8V，不要选 MX25L12835F（3.3V 会烧芯片）
+ - 测试点经 30Ω 串阻到引脚，可用；线长 ≤20cm；主板上电前拔掉编程器线
+ - 写之前只读验证：ID C2 25 38 → 整片读两次一致 → sha256 == df8730cc…（上面第三个文件）
+ - 写 w510_1.21_full16M.bin → 校验 → 整片读回两次，sha256 == 64934f80…；读回全对之前主板不上电
+ - 开机后自检：Setup 显示 BIOS 版本 1.21；dmidecode -s bios-version；ls /sys/bus/platform/devices/ 无 HISI0233；
+   去掉内核参数 initcall_blacklist=hisi_ddrc_pmu_module_init 后能正常启动
+
+以后更新（不再需要编程器）
+ - 用 finalize_image.py 整理镜像（版本递增、B=A、重算哈希），再用自己的私钥签名：
+   openssl dgst -sha256 -sign ~/w510x-bios/w510_own_rsa.pem -out sig.bin body.bin
+   body.bin = 新的 16MB 整片镜像，固件要求签名附在文件尾（256 字节），即 Firmware.bin = body + sig；
+   0xBF00C9 置 0 跳过 EC 段（两份 Bank 都改）。
+ - 放到 ESP 的 \Huawei\Firmware.bin，写 \Huawei\updateflag.txt 内容 &UF&，重启 → ReadyToBoot 时固件自己刷写。

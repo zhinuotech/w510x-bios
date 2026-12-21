@@ -1,0 +1,23 @@
+W510 修复 U 盘（全自动）
+================================
+制作：2026-12-03   内核：7.0.0-repair（与 W510 上能正常启动的 7.0.0-14-generic 同一份配置）
+
+它做什么
+  开机从本 U 盘启动后，默认菜单项会自动：
+    1. 找到内置硬盘上的 Ubuntu 系统分区（含 /usr/lib/systemd/systemd 的那个分区）
+    2. 检查 /lib：如果它不是指向 usr/lib 的符号链接、而是一个只含 modules 的目录（12-03 事故的状态），
+       就把里面的模块目录搬到 /usr/lib/modules，删掉这个多余的 /lib 目录，重建 /lib -> usr/lib 链接
+    3. 检查通过后 10 秒自动重启。看到屏幕上 "UNPLUG THE USB NOW" 时拔掉 U 盘，机器会从自己的硬盘启动
+  只在上述条件全部满足时才会改动硬盘；任何其他情况都只显示信息、不动任何东西，停在命令行。
+
+怎么用
+  1. 插上 U 盘，开机时按 F12（这台机器的启动菜单键），选这个 U 盘（名字类似 W510_RESCUE）
+  2. GRUB 菜单不用动，10 秒后自动进第一项 "automatic repair"
+  3. 看到 "REPAIRED" 和 "UNPLUG THE USB NOW" 后拔掉 U 盘，等它重启进系统
+  第二项 "shell only" 只进入命令行、不做任何修改（系统分区：mount -o rw /dev/nvme0n1p2 /root）。
+
+这个 U 盘原来的内容
+  原来是 2026-07-30 做的 Ubuntu 26.04 arm64 定制启动盘（d920s10 tablesfix + 补丁内核）。
+  整盘前 4.18G 已原样备份在原工作站工作区的 rescue_usb/backup/ 下（不在本仓库里，文件名以 .img 结尾）
+  （备份文件的 sha256 以 3fa7dc49 开头）
+  要恢复成原来的盘：  sudo dd if=<原盘备份.img> of=/dev/sdX bs=4M ; sudo sgdisk -e /dev/sdX

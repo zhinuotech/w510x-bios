@@ -1,0 +1,54 @@
+# 密钥、证书：一律不入库
+*.pem
+*.key
+*.der
+*.crt
+*.cer
+*.p12
+*.pfx
+*.auth
+*.esc
+*id_rsa*
+*id_ed25519*
+.env
+.env.*
+
+# 固件镜像、读回文件、固件解包结果（含厂商固件和机器数据）
+*.bin
+*.img
+*.iso
+*.rom
+/fw1*/
+/fwlog/
+/images/
+/dumps/
+*.sfc
+*readback*
+*_sfc_*
+Firmware_*.bin
+
+# 编译产物
+build/
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.so
+*.a
+*.deb
+*.efi
+*.dtb
+*.log
+*.TXT
+*.BMP
+
+# 例外：仓库自带的少量工具文件
+!efi/pe-stub.efi
+!efi/gnu-efi-arm64/**
+
+# 编辑器和系统文件
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/

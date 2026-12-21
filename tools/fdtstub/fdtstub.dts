@@ -1,0 +1,13 @@
+/* W510FdtStub 发布的最小设备树：只有根节点和一个空的 /chosen。
+ * 内核 arm64 的 dt_is_stub() 只看根下面有没有 /chosen 以外的节点；只有 /chosen 就算"空壳"，照常走 ACPI。
+ * 根节点的两个 cells 属性照抄原来 GRUB 自己生成空树时的写法（/sys/firmware/fdt 读回来的样子）。
+ * 不要加 model / compatible：stubble 会拿它们去和内嵌设备树比对。 */
+/dts-v1/;
+
+/ {
+	#address-cells = <2>;
+	#size-cells = <2>;
+
+	chosen {
+	};
+};

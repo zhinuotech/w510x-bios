@@ -1,0 +1,5 @@
+import mmap, os, struct, sys
+fd = os.open("/dev/mem", os.O_RDWR | os.O_SYNC)
+mm = mmap.mmap(fd, 0x10000, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE, offset=0x206160000); os.close(fd)
+for o in (0x200, 0x204, 0x208, 0x20c, 0x210, 0x214, 0x218, 0x21c, 0x220, 0x224, 0x228, 0x22c, 0x230, 0x234, 0x238, 0x23c):
+    print("0x20616%03x = 0x%08x" % (o, struct.unpack_from("<I", mm, o)[0]))

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 780" width="1300" height="780" font-family="Noto Sans CJK SC, Noto Sans CJK JP, WenQuanYi Micro Hei, sans-serif">
+  <rect width="1300" height="780" fill="#ffffff"/>
+
+  <!-- 标题 -->
+  <text x="650" y="42" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">擎云 W510x BIOS 芯片（MX25U12835F WSON-8，主板背面）编程器飞线接线图</text>
+  <text x="650" y="70" text-anchor="middle" font-size="15" fill="#555">芯片顶视图（从主板背面看芯片正面）· 1 脚凹点在左上角 · 红圈 = 焊盘露头处下烙铁</text>
+
+  <!-- ===== 芯片本体 ===== -->
+  <rect x="520" y="100" width="240" height="320" rx="6" fill="#1c1c1c" stroke="#000" stroke-width="2"/>
+  <!-- 底部散热盘（在芯片下面，虚线示意） -->
+  <rect x="556" y="172" width="168" height="204" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="640" y="398" text-anchor="middle" font-size="12" fill="#9a9a9a">虚线 = 底部散热盘（GND，不用接）</text>
+  <!-- 1 脚凹点 -->
+  <circle cx="540" cy="122" r="8" fill="#3a3a3a" stroke="#cfcfcf" stroke-width="1.5"/>
+  <text x="648" y="142" text-anchor="middle" font-size="18" fill="#e6e6e6" font-weight="bold">MX25U12835F</text>
+  <text x="648" y="162" text-anchor="middle" font-size="12.5" fill="#bbbbbb">Z2I · WSON-8 8×6mm · 1.8V</text>
+
+  <!-- 左侧焊盘 1-4 -->
+  <g fill="#c9a24a" stroke="#7a5f1c" stroke-width="1">
+    <rect x="496" y="174" width="48" height="22"/>
+    <rect x="496" y="224" width="48" height="22"/>
+    <rect x="496" y="274" width="48" height="22"/>
+    <rect x="496" y="324" width="48" height="22"/>
+  </g>
+  <!-- 右侧焊盘 5-8 -->
+  <g fill="#c9a24a" stroke="#7a5f1c" stroke-width="1">
+    <rect x="736" y="324" width="48" height="22"/>
+    <rect x="736" y="274" width="48" height="22"/>
+    <rect x="736" y="224" width="48" height="22"/>
+    <rect x="736" y="174" width="48" height="22"/>
+  </g>
+
+  <!-- 芯片内引脚名 -->
+  <g font-size="15" font-weight="bold">
+    <text x="552" y="190" fill="#ffd54a">1  CS#   必接</text>
+    <text x="552" y="240" fill="#ffa14a">2  SO    必接</text>
+    <text x="552" y="290" fill="#9a9a9a" font-weight="normal">3  WP#   不接</text>
+    <text x="552" y="340" fill="#e0e0e0">4  GND   必接</text>
+    <text x="728" y="190" text-anchor="end" fill="#ff6b6b">必接   VCC  8</text>
+    <text x="728" y="240" text-anchor="end" fill="#9a9a9a" font-weight="normal">不接   HOLD# 7</text>
+    <text x="728" y="290" text-anchor="end" fill="#7bd389">必接   SCK  6</text>
+    <text x="728" y="340" text-anchor="end" fill="#7ab8ff">必接   SI   5</text>
+  </g>
+
+  <!-- ===== 连线（先画线，再画端点圆） ===== -->
+  <!-- 左：1 CS# -> ISP1 -->
+  <polyline points="496,185 360,185 360,560 465,560 465,640" fill="none" stroke="#c8961e" stroke-width="3"/>
+  <!-- 左：2 SO -> ISP2 -->
+  <polyline points="496,235 400,235 400,520 515,520 515,640" fill="none" stroke="#e07000" stroke-width="3"/>
+  <!-- 左：4 GND -> ISP4 -->
+  <polyline points="496,335 440,335 440,480 565,480 565,640" fill="none" stroke="#222" stroke-width="3"/>
+  <!-- 右：5 SI -> ISP5 -->
+  <polyline points="784,335 840,335 840,480 665,480 665,640" fill="none" stroke="#1f6fd0" stroke-width="3"/>
+  <!-- 右：6 SCK -> ISP6 -->
+  <polyline points="784,285 880,285 880,520 715,520 715,640" fill="none" stroke="#2a9d3a" stroke-width="3"/>
+  <!-- 右：8 VCC -> ISP8 -->
+  <polyline points="784,185 920,185 920,560 815,560 815,640" fill="none" stroke="#d62828" stroke-width="3"/>
+
+  <!-- 焊点红圈 -->
+  <g fill="none" stroke="#e00000" stroke-width="2.5">
+    <circle cx="496" cy="185" r="7"/>
+    <circle cx="496" cy="235" r="7"/>
+    <circle cx="496" cy="335" r="7"/>
+    <circle cx="784" cy="335" r="7"/>
+    <circle cx="784" cy="285" r="7"/>
+    <circle cx="784" cy="185" r="7"/>
+  </g>
+
+  <!-- 1 脚标注 -->
+  <path d="M 540 122 L 470 90" stroke="#e00000" stroke-width="1.5" fill="none"/>
+  <text x="465" y="86" text-anchor="end" font-size="14" fill="#e00000" font-weight="bold">1 脚凹点（CS#）</text>
+
+  <!-- ===== 编程器 ISP 排线 ===== -->
+  <rect x="440" y="612" width="400" height="56" rx="6" fill="#2d3a4a" stroke="#1a222c" stroke-width="2"/>
+  <g fill="#f2f2f2">
+    <rect x="458" y="634" width="14" height="14"/>
+    <rect x="508" y="634" width="14" height="14"/>
+    <rect x="558" y="634" width="14" height="14"/>
+    <rect x="608" y="634" width="14" height="14"/>
+    <rect x="658" y="634" width="14" height="14"/>
+    <rect x="708" y="634" width="14" height="14"/>
+    <rect x="758" y="634" width="14" height="14"/>
+    <rect x="808" y="634" width="14" height="14"/>
+  </g>
+  <text x="640" y="714" text-anchor="middle" font-size="14" fill="#2d3a4a" font-weight="bold">编程器 ISP 排线（按编号一一对应，线序以编程器标注为准）</text>
+  <g font-size="12" fill="#222" text-anchor="middle">
+    <text x="465" y="676">1</text><text x="515" y="676">2</text><text x="565" y="676">3</text><text x="615" y="676">4</text>
+    <text x="665" y="676">5</text><text x="715" y="676">6</text><text x="765" y="676">7</text><text x="815" y="676">8</text>
+  </g>
+  <g font-size="11" fill="#444" text-anchor="middle">
+    <text x="465" y="690">CS</text><text x="515" y="690">MISO</text><text x="565" y="690">WP</text><text x="615" y="690">GND</text>
+    <text x="665" y="690">MOSI</text><text x="715" y="690">CLK</text><text x="765" y="690">HOLD</text><text x="815" y="690">VCC</text>
+  </g>
+  <text x="640" y="736" text-anchor="middle" font-size="12.5" fill="#666">GND 也可接板地任意一点（螺丝孔 / 大电容负极），不碰 4 脚</text>
+  <text x="920" y="176" text-anchor="end" font-size="13" fill="#d62828" font-weight="bold">VCC 必须是 1.8V</text>
+
+  <!-- ===== 右侧说明 ===== -->
+  <rect x="955" y="100" width="330" height="640" rx="8" fill="#f7f7f7" stroke="#bbb"/>
+  <text x="970" y="128" font-size="17" font-weight="bold" fill="#222">接线规则</text>
+  <g font-size="13.5" fill="#222">
+    <text x="970" y="158" font-weight="bold" fill="#c8961e">● 1  CS#   必接</text>
+    <text x="970" y="182" font-weight="bold" fill="#e07000">● 2  SO(MISO) 必接</text>
+    <text x="970" y="206" fill="#888">○ 3  WP#   不接（板上上拉）</text>
+    <text x="970" y="230" font-weight="bold">● 4  GND   必接（或板地）</text>
+    <text x="970" y="254" font-weight="bold" fill="#1f6fd0">● 5  SI(MOSI)  必接</text>
+    <text x="970" y="278" font-weight="bold" fill="#2a9d3a">● 6  SCK   必接</text>
+    <text x="970" y="302" fill="#888">○ 7  HOLD#  不接（板上上拉）</text>
+    <text x="970" y="326" font-weight="bold" fill="#d62828">● 8  VCC   必接，1.8V</text>
+  </g>
+  <line x1="970" y1="346" x2="1270" y2="346" stroke="#ccc"/>
+  <g font-size="12.5" fill="#333">
+    <text x="970" y="372">• 3/7 脚：断电万用表量 3↔8、7↔8 为 0–10kΩ</text>
+    <text x="970" y="392">  就不用接；量到开路才接编程器 3/7 拉高</text>
+    <text x="970" y="418">• 漆包线 0.1–0.2mm，长 ≤15cm；只焊焊盘</text>
+    <text x="970" y="438">  露头（红圈处），烙铁 350°C 一触即离</text>
+    <text x="970" y="458">  线用 Kapton 在板上固定一点做应力释放</text>
+    <text x="970" y="484">• 型号里的 U = 1.8V；编程器若选成</text>
+    <text x="970" y="504">  MX25L12835F 会输出 3.3V 烧坏芯片</text>
+    <text x="970" y="530">• 焊完检查：相邻脚无连锡；VCC 线↔GND 线</text>
+    <text x="970" y="550">  电阻 kΩ 级并爬升，不能接近 0</text>
+    <text x="970" y="576">• 1 脚方向：凹点角；断电量只有 4 脚对地</text>
+    <text x="970" y="596">  响、1↔8 ≈10kΩ</text>
+  </g>
+  <line x1="970" y1="614" x2="1270" y2="614" stroke="#ccc"/>
+  <text x="970" y="638" font-size="13" font-weight="bold" fill="#e00000">写之前的只读验证（必须全过）</text>
+  <g font-size="12.5" fill="#333">
+    <text x="970" y="662">1. 读 ID = C2 25 38</text>
+    <text x="970" y="682">2. 整片读两次一致，前 16MB</text>
+    <text x="970" y="702">   sha256 = 6159609e36ec6b4c…</text>
+    <text x="970" y="722">3. 读回校验通过前主板不上电</text>
+  </g>
+</svg>

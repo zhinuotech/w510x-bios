@@ -1,0 +1,116 @@
+#!/bin/sh
+# W510 rescue USB /init (busybox sh). Messages are ASCII on purpose: the Linux console font has no CJK glyphs.
+# Purpose: restore /lib as a symlink to usr/lib after "tar -C /" replaced it with a real directory (2026-12-03).
+# It only acts when ALL of these hold: /lib is not a symlink, is a directory, contains nothing but "modules",
+# and /usr/lib/systemd/systemd exists on the same partition. Anything else: report only, do not touch, drop to a shell.
+# Kernel args: rescue_shell=1 -> shell, no auto repair;   autoreboot=1 -> reboot right after a successful repair.
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+/bin/busybox --install -s /bin 2>/dev/null
+mkdir -p /proc /sys /dev /root /tmp
+mount -t proc proc /proc 2>/dev/null
+mount -t sysfs sysfs /sys 2>/dev/null
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || mdev -s 2>/dev/null
+
+echo
+echo "####################################################"
+echo "#   W510 RESCUE      kernel $(uname -r)"
+echo "####################################################"
+echo
+
+if [ -n "$rescue_shell" ]; then
+    echo "rescue_shell given: no automatic repair. To mount the system:  mount -o rw /dev/nvme0n1p2 /root"
+    exec sh
+fi
+
+# wait up to 15 s for disks to show up
+i=0
+while [ $i -lt 15 ] && ! ls /dev/nvme*p* /dev/vd*[0-9] /dev/sd*[0-9] >/dev/null 2>&1; do
+    sleep 1
+    i=$((i+1))
+done
+
+# find the system partition: mount each candidate read-only and look for /usr/lib/systemd/systemd
+ROOT=""
+for p in $(ls /dev/nvme*p* /dev/vd*[0-9] /dev/sd*[0-9] 2>/dev/null); do
+    if mount -o ro "$p" /root 2>/dev/null; then
+        if [ -e /root/usr/lib/systemd/systemd ]; then
+            ROOT="$p"
+        fi
+        umount /root 2>/dev/null
+        [ -n "$ROOT" ] && break
+    fi
+done
+
+if [ -z "$ROOT" ]; then
+    echo "ERROR: no system partition found (looked for one containing /usr/lib/systemd/systemd)."
+    echo "Block devices present:"
+    ls /dev/nvme* /dev/sd* /dev/vd* 2>/dev/null
+    exec sh
+fi
+echo "System partition: $ROOT"
+
+if ! mount -o rw "$ROOT" /root; then
+    echo "ERROR: cannot mount $ROOT read-write (file system may need fsck.ext4 first)"
+    exec sh
+fi
+echo "Mounted at /root (read-write)"
+
+if [ -L /root/lib ]; then
+    echo "OK: /lib is already a symlink -> $(readlink /root/lib). Nothing to repair."
+elif [ -d /root/lib ] && [ "$(ls -A /root/lib)" = "modules" ] && [ -e /root/usr/lib/systemd/systemd ]; then
+    echo "/lib is a directory; its only content: $(ls -A /root/lib)"
+    # /lib/modules should only hold the test kernel's module dir: move it to /usr/lib/modules if possible
+    for m in /root/lib/modules/*; do
+        [ -e "$m" ] || continue
+        n="$(basename "$m")"
+        if [ -e "/root/usr/lib/modules/$n" ]; then
+            rm -rf "/root/lib/modules/$n"
+        else
+            mv "/root/lib/modules/$n" "/root/usr/lib/modules/" && echo "  moved module dir $n -> /usr/lib/modules/"
+        fi
+    done
+    # rmdir only removes EMPTY directories, so anything unexpected in there stops the repair here
+    if rmdir /root/lib/modules 2>/dev/null && rmdir /root/lib && ln -s usr/lib /root/lib; then
+        echo ">> REPAIRED: /lib -> usr/lib"
+        REPAIRED=1
+    else
+        echo "!! REPAIR FAILED (could not remove /root/lib). Nothing else was changed."
+        exec sh
+    fi
+else
+    echo "!! /lib is not in the expected state, NOT touching anything:"
+    ls -ld /root/lib
+    exec sh
+fi
+
+if [ -e /root/lib/ld-linux-aarch64.so.1 ]; then
+    echo "CHECK PASSED: /lib/ld-linux-aarch64.so.1 is reachable"
+else
+    echo "!! CHECK FAILED: /lib/ld-linux-aarch64.so.1 is not reachable"
+    exec sh
+fi
+sync
+
+# automatic reboot ONLY when something was actually repaired, so a still-plugged USB cannot loop forever
+if [ -n "$autoreboot" ] && [ -n "$REPAIRED" ]; then
+    echo
+    echo "Rebooting in 10 seconds.  UNPLUG THE USB NOW so the machine boots from its own disk."
+    sleep 10
+    reboot -f
+fi
+echo
+if [ -n "$REPAIRED" ]; then
+    echo "REPAIR DONE. Unplug the USB, then type  reboot  and press Enter (or  sh  for a shell)."
+else
+    echo "Nothing was changed. Unplug the USB, then type  reboot  and press Enter (or  sh  for a shell)."
+fi
+while read -r line; do
+    case "$line" in
+        reboot) sync; reboot -f ;;
+        sh|shell) exec sh ;;
+        *) echo "type  reboot  or  sh" ;;
+    esac
+done
+# stdin closed (no keyboard): just reboot
+sync
+reboot -f
